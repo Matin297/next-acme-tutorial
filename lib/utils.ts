@@ -30,3 +30,6 @@ export function generateURLSearchParams(params: SearchParams) {
 
   return urlSearchParams;
 }
+
+export const matchPathnameVsPatterns = (pathname: string, patterns: RegExp[]) =>
+  patterns.some((pattern) => pattern.test(pathname));

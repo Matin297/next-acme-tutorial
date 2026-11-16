@@ -2,8 +2,18 @@ import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { fetchUser } from "@/app/(auth)/data";
 import { credentialsSchema } from "@/app/(auth)/types";
+import { matchPathnameVsPatterns } from "@/lib/utils";
 
-const PROTECTED_ROUTES = ["/dashboard"];
+const AUTH_ROUTES = [
+  /^\/login(\/|$)/,
+  /^\/signup(\/|$)/,
+  /^\/forgot-password(\/|$)/,
+];
+const PROTECTED_ROUTES = [/^\/dashboard(\/|$)/];
+const ADMIN_ROUTES = [
+  /^\/dashboard\/invoices\/create(\/|$)/,
+  /^\/dashboard\/invoices\/[^/]+\/edit(\/|$)/,
+];
 
 export const authConfig = {
   pages: {
@@ -44,15 +54,34 @@ export const authConfig = {
     },
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const isProtected = PROTECTED_ROUTES.find((route) =>
-        nextUrl.pathname.startsWith(route),
+      const isProtectedRoute = matchPathnameVsPatterns(
+        nextUrl.pathname,
+        PROTECTED_ROUTES,
       );
-      if (isProtected) {
-        if (isLoggedIn) return true;
-        return false;
-      } else if (isLoggedIn) {
+
+      if (isProtectedRoute) {
+        if (!isLoggedIn) return false;
+
+        const isAdmin = auth?.user?.role === "admin";
+        const isAdminRoute = matchPathnameVsPatterns(
+          nextUrl.pathname,
+          ADMIN_ROUTES,
+        );
+
+        if (isAdminRoute && !isAdmin) {
+          return Response.redirect(new URL("/dashboard/forbidden", nextUrl));
+        }
+      }
+
+      const isAuthRoute = matchPathnameVsPatterns(
+        nextUrl.pathname,
+        AUTH_ROUTES,
+      );
+
+      if (isAuthRoute && isLoggedIn) {
         return Response.redirect(new URL("/dashboard", nextUrl));
       }
+
       return true;
     },
   },
