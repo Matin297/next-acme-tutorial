@@ -5,6 +5,7 @@ import {
   textFilterValueSchema,
 } from "@/components/data-table/types";
 import type { InvoiceStatus } from "@/lib/prisma/utility-types";
+import type { InvoiceDal } from "./dal";
 
 export const invoiceFilterSchema = z.discriminatedUnion("id", [
   z.object({
@@ -48,8 +49,24 @@ export const createInvoiceSchema = z.object({
     .number<number>()
     .int("Amount should be an integer")
     .positive("Amount must be greater than 0"),
-  status: z.enum(["paid", "pending"] as InvoiceStatus[]),
+  status: z.enum(["paid", "pending"] satisfies InvoiceStatus[]),
   date: z.date("Invalid date"),
 });
 
 export type TCreateInvoice = z.infer<typeof createInvoiceSchema>;
+export type TMutationResult = {
+  success: boolean;
+  error?: string;
+  errors?: Partial<Record<keyof TCreateInvoice, string[] | undefined>>;
+};
+
+export interface TFetchInvoicesParams {
+  pageIndex: number;
+  pageSize: number;
+  query: string;
+  filters: TInvoiceFilters;
+}
+
+export type TInvoices = Awaited<ReturnType<InvoiceDal["fetchList"]>>;
+export type TInvoice = TInvoices["data"][number];
+export type TInvoiceById = Awaited<ReturnType<InvoiceDal["fetchById"]>>;

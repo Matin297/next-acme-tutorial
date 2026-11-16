@@ -5,11 +5,12 @@ import {
   UsersIcon,
 } from "@heroicons/react/24/outline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DashboardDal } from "@/features/dashboard/dal";
 import { cn, formatNumber } from "@/lib/utils";
-import { fetchDashboardStats } from "../../data";
 
 export default async function Statistics({ className }: { className: string }) {
-  const statistics = await fetchDashboardStats();
+  const dashboardDal = await DashboardDal.create();
+  const statistics = await dashboardDal.getStats();
 
   return (
     <section

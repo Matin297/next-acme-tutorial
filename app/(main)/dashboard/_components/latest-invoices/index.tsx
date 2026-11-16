@@ -1,16 +1,20 @@
 import { ArrowPathIcon } from "@heroicons/react/24/outline";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CardContent, CardFooter } from "@/components/ui/card";
+import { DashboardDal } from "@/features/dashboard/dal";
 import { formatNumber, getNameInitials } from "@/lib/utils";
-import { fetchLatestInvoices } from "../../data";
+import EmptyData from "../empty-data";
 import DateInfo from "./date-info";
 
 export default async function LatestInvoices() {
-  const { data: invoices, lastUpdated } = await fetchLatestInvoices(5);
+  const dashboardDal = await DashboardDal.create();
+  const { data: invoices, lastUpdated } =
+    await dashboardDal.getLatestInvoices(5);
 
   return (
     <>
       <CardContent className="grow">
+        {invoices.length === 0 && <EmptyData>No invoices available.</EmptyData>}
         <ul className="divide-y">
           {invoices.map(({ id, amount, customer }) => (
             <li key={id} className="flex gap-2 p-2 items-center">

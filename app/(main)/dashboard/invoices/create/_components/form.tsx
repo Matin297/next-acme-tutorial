@@ -42,11 +42,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import type { TCustomers } from "@/features/customers/types";
+import { createInvoice } from "@/features/invoices/actions";
+import {
+  createInvoiceSchema,
+  type TCreateInvoice,
+} from "@/features/invoices/types";
 import { INVOICE_STATUS_OPTIONS } from "@/lib/prisma/utility-types";
 import { cn } from "@/lib/utils";
-import { createInvoice } from "../../actions";
-import type { TCustomers } from "../../data";
-import { createInvoiceSchema, type TCreateInvoice } from "../../types";
 
 export default function CreateInvoiceForm({
   customers,
@@ -120,7 +123,12 @@ export default function CreateInvoiceForm({
                     <UserCircleIcon className="w-4" />
                     <SelectValue placeholder="Select a customer" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent alignItemWithTrigger={false}>
+                    {customers.length === 0 && (
+                      <SelectItem value="no customer" disabled>
+                        No customers available. Please create some to proceed.
+                      </SelectItem>
+                    )}
                     {customers.map((customer) => (
                       <SelectItem key={customer.value} value={customer.value}>
                         {customer.label}

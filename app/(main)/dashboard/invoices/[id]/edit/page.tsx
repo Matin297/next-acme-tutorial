@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { fetchCustomerOptions, fetchInvoiceById } from "../../data";
+import { CustomerDal } from "@/features/customers/dal";
+import { InvoiceDal } from "@/features/invoices/dal";
 import EditInvoiceForm from "./_components/form";
 
 export default async function EditInvoice({
@@ -9,9 +10,12 @@ export default async function EditInvoice({
 }) {
   const { id } = await params;
 
+  const customerDal = await CustomerDal.create();
+  const invoiceDal = await InvoiceDal.create();
+
   const [customers, invoice] = await Promise.all([
-    fetchCustomerOptions(),
-    fetchInvoiceById(id),
+    customerDal.fetchOptions(),
+    invoiceDal.fetchById(id),
   ]);
 
   if (!invoice) {

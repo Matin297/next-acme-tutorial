@@ -42,11 +42,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import type { TCustomers } from "@/features/customers/types";
+import { editInvoice } from "@/features/invoices/actions";
+import {
+  createInvoiceSchema,
+  type TCreateInvoice,
+  type TInvoiceById,
+} from "@/features/invoices/types";
 import { INVOICE_STATUS_OPTIONS } from "@/lib/prisma/utility-types";
 import { cn } from "@/lib/utils";
-import { editInvoice } from "../../../actions";
-import type { TCustomers, TInvoiceById } from "../../../data";
-import { createInvoiceSchema, type TCreateInvoice } from "../../../types";
 
 export default function EditInvoiceForm({
   customers,

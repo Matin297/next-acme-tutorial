@@ -5,7 +5,7 @@ import { type SubmitEvent, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { deleteInvoice } from "../actions";
+import { deleteInvoice } from "@/features/invoices/actions";
 
 export default function DeleteInvoiceForm({ id }: { id: string }) {
   const [isPending, startTransition] = useTransition();

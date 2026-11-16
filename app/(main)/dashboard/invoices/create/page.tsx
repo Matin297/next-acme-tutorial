@@ -1,7 +1,9 @@
-import { fetchCustomerOptions } from "../data";
+import { CustomerDal } from "@/features/customers/dal";
 import CreateInvoiceForm from "./_components/form";
 
 export default async function CreateInvoicePage() {
-  const customers = await fetchCustomerOptions();
+  const customerDal = await CustomerDal.create();
+  const customers = await customerDal.fetchOptions();
+
   return <CreateInvoiceForm customers={customers} />;
 }

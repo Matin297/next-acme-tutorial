@@ -4,13 +4,13 @@ import { format } from "date-fns";
 import type { TFeatures } from "@/components/data-table/features";
 import LinkButton from "@/components/link-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { TInvoice } from "@/features/invoices/types";
 import { INVOICE_STATUS_OPTIONS } from "@/lib/prisma/utility-types";
 import { formatNumber, getNameInitials } from "@/lib/utils";
-import type { TInvoiceData } from "../data";
 import DeleteInvoiceForm from "./delete-invoice-form";
 import StatusBadge from "./status-badge";
 
-const columnHelper = createColumnHelper<TFeatures, TInvoiceData>();
+const columnHelper = createColumnHelper<TFeatures, TInvoice>();
 
 export const columns = columnHelper.columns([
   columnHelper.display({

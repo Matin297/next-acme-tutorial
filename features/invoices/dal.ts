@@ -1,23 +1,139 @@
+import "server-only";
+
 import { and, or } from "@prisma/orm-postgres/orm-client";
 import { endOfDay } from "date-fns";
 import { cacheTag } from "next/cache";
 import { db } from "@/lib/prisma/db";
-import type { TInvoiceFilters } from "./types";
+import { isAdmin, verifySession } from "@/lib/session";
+import { tags } from "./tags";
+import type { TCreateInvoice, TFetchInvoicesParams } from "./types";
 
-export async function fetchInvoices({
-  pageIndex,
-  pageSize,
-  query,
-  filters,
-}: {
-  pageIndex: number;
-  pageSize: number;
-  query: string;
-  filters: TInvoiceFilters;
-}) {
+export class InvoiceDal {
+  private constructor(
+    readonly userId: string,
+    private readonly canWrite: boolean,
+  ) {}
+
+  static async create() {
+    const { userId, role } = await verifySession();
+    return new InvoiceDal(userId, isAdmin(role));
+  }
+
+  fetchList(params: TFetchInvoicesParams) {
+    return fetchInvoices(this.userId, params);
+  }
+
+  fetchById(id: string) {
+    return fetchInvoiceById(this.userId, id);
+  }
+
+  async createInvoice(data: TCreateInvoice) {
+    if (!this.canWrite) {
+      return {
+        success: false,
+        error: "You do not have permission to create an invoice.",
+      };
+    }
+
+    try {
+      await db.orm.public.Invoice.create({
+        ...data,
+        userId: this.userId,
+        date: data.date.toTemporalInstant(),
+      });
+    } catch (error) {
+      console.error(error);
+      return {
+        success: false,
+        error: "Failed to create the invoice. Try again later.",
+      };
+    }
+
+    return {
+      success: true,
+    };
+  }
+
+  async editInvoice(
+    id: string,
+    data: TCreateInvoice,
+  ): Promise<{ success: true } | { success: false; error: string }> {
+    if (!this.canWrite) {
+      return {
+        success: false,
+        error: "You do not have permission to edit an invoice.",
+      };
+    }
+
+    try {
+      const result = await db.orm.public.Invoice.where({
+        id,
+        userId: this.userId,
+      }).update({
+        ...data,
+        date: data.date.toTemporalInstant(),
+      });
+
+      if (!result) {
+        return {
+          success: false,
+          error: "The invoice does not exist.",
+        };
+      }
+    } catch (error) {
+      console.error(error);
+      return {
+        success: false,
+        error: "Failed to update the invoice. Try again please.",
+      };
+    }
+
+    return {
+      success: true,
+    };
+  }
+
+  async removeInvoice(id: string) {
+    if (!this.canWrite) {
+      return {
+        success: false,
+        error: "You do not have permission to delete an invoice.",
+      };
+    }
+
+    try {
+      const result = await db.orm.public.Invoice.where({
+        id,
+        userId: this.userId,
+      }).delete();
+
+      if (!result) {
+        return {
+          success: false,
+          error: "The invoice does not exist.",
+        };
+      }
+    } catch (error) {
+      console.error(error);
+      return {
+        success: false,
+        error: "Failed to delete the invoice",
+      };
+    }
+
+    return {
+      success: true,
+    };
+  }
+}
+
+async function fetchInvoices(
+  userId: string,
+  { pageIndex, pageSize, query, filters }: TFetchInvoicesParams,
+) {
   query = query.trim();
   try {
-    let invoices = db.orm.public.Invoice;
+    let invoices = db.orm.public.Invoice.where({ userId });
 
     if (query) {
       invoices = invoices.where((invoice) =>
@@ -120,17 +236,13 @@ export async function fetchInvoices({
   }
 }
 
-export type TInvoice = Awaited<ReturnType<typeof fetchInvoices>>;
-
-export type TInvoiceData = TInvoice["data"][number];
-
-export async function fetchInvoiceById(id: string) {
+async function fetchInvoiceById(userId: string, id: string) {
   "use cache";
 
-  cacheTag(`invoice-${id}`);
+  cacheTag(tags.invoice(userId, id));
 
   try {
-    const invoice = await db.orm.public.Invoice.where({ id })
+    const invoice = await db.orm.public.Invoice.where({ userId, id })
       .select("amount", "customerId", "date", "status", "id")
       .first();
 
@@ -147,33 +259,3 @@ export async function fetchInvoiceById(id: string) {
     throw new Error("Failed to fetch the invoice.");
   }
 }
-
-export type TInvoiceById = Awaited<ReturnType<typeof fetchInvoiceById>>;
-
-const customerOptions = db.raw.sql`
-  SELECT
-    "id" AS "value",
-    "name" AS "label"
-  FROM "customer"
-`
-  .returnsRow({
-    value: db.sql.public.customer.columns.id,
-    label: db.sql.public.customer.columns.name,
-  })
-  .build();
-
-export async function fetchCustomerOptions() {
-  "use cache";
-
-  cacheTag("customers-options");
-
-  try {
-    const options = await db.runtime().query(customerOptions);
-    return options;
-  } catch (error) {
-    console.error(error);
-    throw new Error("Failed to fetch customer options!");
-  }
-}
-
-export type TCustomers = Awaited<ReturnType<typeof fetchCustomerOptions>>;

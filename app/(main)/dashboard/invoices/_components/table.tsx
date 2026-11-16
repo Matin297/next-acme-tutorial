@@ -9,15 +9,17 @@ import { parseAsJson, useQueryState } from "nuqs";
 import { useTransition } from "react";
 import DataTable, { features } from "@/components/data-table";
 import { paginationSchema } from "@/components/data-table/types";
-import type { TInvoice } from "../data";
-import { invoiceFiltersSchema } from "../types";
+import {
+  invoiceFiltersSchema,
+  type TInvoices,
+} from "@/features/invoices/types";
 import { columns } from "./columns-definition";
 
 export default function InvoicesTable({
   invoices,
   total,
 }: {
-  invoices: TInvoice["data"];
+  invoices: TInvoices["data"];
   total: number;
 }) {
   const [isPending, startTransition] = useTransition();

@@ -4,9 +4,9 @@ import type { SearchParams } from "nuqs/server";
 import { createLoader, parseAsJson, parseAsString } from "nuqs/server";
 import { paginationSchema } from "@/components/data-table/types";
 import LinkButton from "@/components/link-button";
+import { InvoiceDal } from "@/features/invoices/dal";
+import { invoiceFiltersSchema } from "@/features/invoices/types";
 import InvoicesTable from "./_components/table";
-import { fetchInvoices } from "./data";
-import { invoiceFiltersSchema } from "./types";
 
 const loadSearchParams = createLoader({
   q: parseAsString.withDefault(""),
@@ -29,7 +29,8 @@ export default async function InvoicesPage({
     pagination: { pageIndex, pageSize },
   } = await loadSearchParams(searchParams);
 
-  const { data, total } = await fetchInvoices({
+  const invoiceDal = await InvoiceDal.create();
+  const { data, total } = await invoiceDal.fetchList({
     query,
     filters,
     pageSize,
