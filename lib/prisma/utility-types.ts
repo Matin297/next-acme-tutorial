@@ -11,3 +11,5 @@ export const INVOICE_STATUS_OPTIONS = Object.entries(INVOICE_STATUS).map(
     label,
   }),
 );
+
+export type UserRole = FieldOutputTypes["public"]["User"]["role"];
