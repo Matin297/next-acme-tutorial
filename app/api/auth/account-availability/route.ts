@@ -5,7 +5,7 @@ import * as z from "zod";
 import type { AccountAvailabilityStatus } from "@/app/(auth)/types";
 import { emailSchema } from "@/app/(auth)/types";
 import { db } from "@/lib/prisma/db";
-import { getClientIp } from "@/lib/utils";
+import { getClientIp } from "@/lib/server-utils";
 
 const payloadSchema = z.object({ email: emailSchema });
 
