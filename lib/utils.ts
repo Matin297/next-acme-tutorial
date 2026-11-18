@@ -2,9 +2,9 @@ import type { SearchParams } from "nuqs/server";
 
 export { cn } from "cn";
 
-export function getNameInitials(name: string) {
-  const [firstName, lastName] = name.split(" ");
-  return `${firstName[0]}${lastName[0]}`;
+export function getNameInitials(name?: string) {
+  const [firstName = " ", lastName = " "] = (name ?? "Jane Doe").split(" ");
+  return `${firstName[0].toUpperCase()}${lastName[0].toUpperCase()}`;
 }
 
 export function formatNumber(value: number) {
