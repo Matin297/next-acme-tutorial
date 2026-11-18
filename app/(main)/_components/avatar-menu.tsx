@@ -11,16 +11,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { TProfile } from "@/features/profile/types";
+import { getNameInitials } from "@/lib/utils";
 
-export function AvatarMenu() {
+export default function AvatarMenu({ profile }: { profile: TProfile }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
           <Button variant="ghost" size="icon" className="rounded-full">
             <Avatar>
-              <AvatarImage src="https://github.com/shadcn.png" alt="shadcn" />
-              <AvatarFallback>CN</AvatarFallback>
+              <AvatarImage src="" alt={profile?.name} />
+              <AvatarFallback>{getNameInitials(profile?.name)}</AvatarFallback>
             </Avatar>
           </Button>
         }
