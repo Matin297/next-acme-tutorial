@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { fetchUser } from "@/app/(auth)/data";
 import { credentialsSchema } from "@/app/(auth)/types";
 import { matchPathnameVsPatterns } from "@/lib/utils";
+import { isAdmin } from "./lib/session";
 
 const AUTH_ROUTES = [
   /^\/login(\/|$)/,
@@ -62,13 +63,13 @@ export const authConfig = {
       if (isProtectedRoute) {
         if (!isLoggedIn) return false;
 
-        const isAdmin = auth?.user?.role === "admin";
+        const hasAdminRole = isAdmin(auth?.user?.role);
         const isAdminRoute = matchPathnameVsPatterns(
           nextUrl.pathname,
           ADMIN_ROUTES,
         );
 
-        if (isAdminRoute && !isAdmin) {
+        if (isAdminRoute && !hasAdminRole) {
           return Response.redirect(new URL("/dashboard/forbidden", nextUrl));
         }
       }
