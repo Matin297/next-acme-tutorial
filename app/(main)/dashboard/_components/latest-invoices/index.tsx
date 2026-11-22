@@ -7,7 +7,7 @@ import EmptyData from "../empty-data";
 import DateInfo from "./date-info";
 
 export default async function LatestInvoices() {
-  const dashboardDal = await DashboardDal.create();
+  const dashboardDal = await DashboardDal.verify();
   const { data: invoices, lastUpdated } =
     await dashboardDal.getLatestInvoices(5);
 

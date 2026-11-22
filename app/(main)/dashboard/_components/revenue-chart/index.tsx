@@ -3,7 +3,7 @@ import EmptyData from "../empty-data";
 import RevenueBarChart from "./chart";
 
 export default async function RevenueChart() {
-  const dashboardDal = await DashboardDal.create();
+  const dashboardDal = await DashboardDal.verify();
   const revenue = await dashboardDal.getRevenue();
 
   return revenue.length > 0 ? (

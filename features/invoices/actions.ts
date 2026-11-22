@@ -14,7 +14,7 @@ import {
 export async function createInvoice(
   payload: TCreateInvoice,
 ): Promise<TMutationResult> {
-  const invoiceDal = await InvoiceDal.create();
+  const invoiceDal = await InvoiceDal.verify();
 
   const { success, data, error } = createInvoiceSchema.safeParse(payload);
 
@@ -39,7 +39,7 @@ export async function editInvoice(
   id: string,
   payload: TCreateInvoice,
 ): Promise<TMutationResult> {
-  const invoiceDal = await InvoiceDal.create();
+  const invoiceDal = await InvoiceDal.verify();
 
   const { success, data, error } = createInvoiceSchema.safeParse(payload);
 
@@ -62,7 +62,7 @@ export async function editInvoice(
 }
 
 export async function deleteInvoice(id: string) {
-  const invoiceDal = await InvoiceDal.create();
+  const invoiceDal = await InvoiceDal.verify();
 
   const result = await invoiceDal.removeInvoice(id);
 

@@ -29,7 +29,7 @@ export default async function InvoicesPage({
     pagination: { pageIndex, pageSize },
   } = await loadSearchParams(searchParams);
 
-  const invoiceDal = await InvoiceDal.create();
+  const invoiceDal = await InvoiceDal.verify();
   const { data, total } = await invoiceDal.fetchList({
     query,
     filters,

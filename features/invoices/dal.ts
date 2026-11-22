@@ -14,7 +14,7 @@ export class InvoiceDal {
     private readonly canWrite: boolean,
   ) {}
 
-  static async create() {
+  static async verify() {
     const { userId, role } = await verifySession();
     return new InvoiceDal(userId, isAdmin(role));
   }
@@ -238,7 +238,6 @@ async function fetchInvoices(
 
 async function fetchInvoiceById(userId: string, id: string) {
   "use cache";
-
   cacheTag(tags.invoice(userId, id));
 
   try {

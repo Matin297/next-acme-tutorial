@@ -9,7 +9,7 @@ import { DashboardDal } from "@/features/dashboard/dal";
 import { cn, formatNumber } from "@/lib/utils";
 
 export default async function Statistics({ className }: { className: string }) {
-  const dashboardDal = await DashboardDal.create();
+  const dashboardDal = await DashboardDal.verify();
   const statistics = await dashboardDal.getStats();
 
   return (

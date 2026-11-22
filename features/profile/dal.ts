@@ -8,7 +8,7 @@ import { tags } from "./tags";
 export class ProfileDal {
   private constructor(private readonly userId: string) {}
 
-  static async create() {
+  static async verify() {
     const { userId } = await verifySession();
     return new ProfileDal(userId);
   }

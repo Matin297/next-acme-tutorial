@@ -10,8 +10,8 @@ export default async function EditInvoice({
 }) {
   const { id } = await params;
 
-  const customerDal = await CustomerDal.create();
-  const invoiceDal = await InvoiceDal.create();
+  const customerDal = await CustomerDal.verify();
+  const invoiceDal = await InvoiceDal.verify();
 
   const [customers, invoice] = await Promise.all([
     customerDal.fetchOptions(),
