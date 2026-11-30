@@ -1,6 +1,7 @@
 "use client";
 
 import { signOut } from "@/app/(auth)/actions";
+import LinkButton from "@/components/link-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,8 +30,20 @@ export default function AvatarMenu({ profile }: { profile: TProfile }) {
       />
       <DropdownMenuContent className="w-32">
         <DropdownMenuGroup>
-          <DropdownMenuItem>Profile</DropdownMenuItem>
-          <DropdownMenuItem>Settings</DropdownMenuItem>
+          <DropdownMenuItem>
+            <LinkButton
+              size="xs"
+              variant="ghost"
+              href="/dashboard/profile/edit"
+            >
+              Profile
+            </LinkButton>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <LinkButton size="xs" variant="ghost" href="/">
+              Settings
+            </LinkButton>
+          </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
