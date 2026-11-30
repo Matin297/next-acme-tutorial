@@ -1,12 +1,13 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/38190b51b91dcda70b558863aaef90f1089cc1ad9c8227cb753096bb9335d710/contract';
-import endContract from '../../snapshots/38190b51b91dcda70b558863aaef90f1089cc1ad9c8227cb753096bb9335d710/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/70e2175def75ab5f100f08f67652af14a924a4b383a28d10a4768df8cfec7dea/contract';
+import endContract from '../../snapshots/70e2175def75ab5f100f08f67652af14a924a4b383a28d10a4768df8cfec7dea/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
   checkExpression,
   col,
   fn,
+  lit,
   primaryKey,
 } from '@prisma/orm-postgres/migration';
 
@@ -33,6 +34,7 @@ export default class M extends Migration<never, End> {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-temporal@1' },
           }),
+          col('userId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
         ],
         constraints: [primaryKey(['id'])],
       }),
@@ -57,6 +59,7 @@ export default class M extends Migration<never, End> {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-temporal@1' },
           }),
+          col('userId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
         ],
         constraints: [
           primaryKey(['id']),
@@ -78,13 +81,15 @@ export default class M extends Migration<never, End> {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-temporal@1' },
           }),
+          col('userId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
         ],
-        constraints: [primaryKey(['month'])],
+        constraints: [primaryKey(['userId', 'month'])],
       }),
       this.createTable({
         schema: 'public',
         table: 'user',
         columns: [
+          col('avatarUrl', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('createdAt', 'timestamptz', {
             notNull: true,
             default: fn('now()'),
@@ -94,18 +99,32 @@ export default class M extends Migration<never, End> {
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('password', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('role', 'text', {
+            notNull: true,
+            default: lit('user'),
+            codecRef: { codecId: 'pg/text@1' },
+          }),
           col('updatedAt', 'timestamptz', {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-temporal@1' },
           }),
         ],
-        constraints: [primaryKey(['id'])],
+        constraints: [
+          primaryKey(['id']),
+          checkExpression('user_role_check_5b6d1a59', "\"role\" IN ('user', 'admin')"),
+        ],
       }),
       this.addUnique({
         schema: 'public',
         table: 'customer',
-        constraint: 'customer_email_key',
-        columns: ['email'],
+        constraint: 'customer_userId_email_key',
+        columns: ['userId', 'email'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'customer',
+        constraint: 'customer_id_userId_key',
+        columns: ['id', 'userId'],
       }),
       this.addUnique({
         schema: 'public',
@@ -115,17 +134,69 @@ export default class M extends Migration<never, End> {
       }),
       this.createIndex({
         schema: 'public',
+        table: 'customer',
+        index: 'customer_userId_idx_a489d58a',
+        columns: ['userId'],
+      }),
+      this.createIndex({
+        schema: 'public',
         table: 'invoice',
-        index: 'invoice_customerId_idx_b2a8a46c',
-        columns: ['customerId'],
+        index: 'invoice_customerId_userId_idx_0b744479',
+        columns: ['customerId', 'userId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'invoice',
+        index: 'invoice_userId_idx_a489d58a',
+        columns: ['userId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'invoice',
+        index: 'invoice_userId_updatedAt_idx_42f5280d',
+        columns: ['userId', 'updatedAt'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'revenue',
+        index: 'revenue_userId_idx_a489d58a',
+        columns: ['userId'],
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'customer',
+        foreignKey: {
+          name: 'customer_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'user', columns: ['id'] },
+        },
       }),
       this.addForeignKey({
         schema: 'public',
         table: 'invoice',
         foreignKey: {
-          name: 'invoice_customerId_fkey',
-          columns: ['customerId'],
-          references: { schema: 'public', table: 'customer', columns: ['id'] },
+          name: 'invoice_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'user', columns: ['id'] },
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'invoice',
+        foreignKey: {
+          name: 'invoice_customerId_userId_fkey',
+          columns: ['customerId', 'userId'],
+          references: { schema: 'public', table: 'customer', columns: ['id', 'userId'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'revenue',
+        foreignKey: {
+          name: 'revenue_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'user', columns: ['id'] },
         },
       }),
     ];

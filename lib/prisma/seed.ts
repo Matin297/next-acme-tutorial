@@ -1,5 +1,5 @@
-import { customers, invoices, revenue, users } from "../placeholder-data";
 import { db } from "./db";
+import { customers, invoices, revenue, users } from "./placeholder-data";
 
 async function main() {
   await db.orm.public.User.createAll(users);
