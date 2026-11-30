@@ -10,11 +10,12 @@
     "lint": "biome check",
     "format": "biome format --write",
     "contract:format": "prisma contract format",
-    "contract:emit": "prisma contract emit",
     "db:verify": "prisma db verify",
     "db:seed": "bun ./lib/prisma/seed.ts",
     "db:init": "prisma db init",
-    "db:update": "prisma db update"
+    "db:plan": "prisma contract emit && prisma migration plan --name",
+    "db:migrate": "prisma db migrate --advance-ref db",
+    "db:status": "prisma migration status"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -24,6 +25,7 @@
     "@prisma/orm-postgres": "^8.0.0-rc.9",
     "@tanstack/react-table": "^9.2.4",
     "@upstash/ratelimit": "^2.2.0",
+    "@vercel/blob": "^2.9.0",
     "bcrypt": "^6.0.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.2.5",

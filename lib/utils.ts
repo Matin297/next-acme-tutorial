@@ -33,3 +33,6 @@ export function generateURLSearchParams(params: SearchParams) {
 
 export const matchPathnameVsPatterns = (pathname: string, patterns: RegExp[]) =>
   patterns.some((pattern) => pattern.test(pathname));
+
+export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const MAX_AVATAR_SIZE = 4 * 1024 * 1024;
