@@ -132,13 +132,9 @@ export default function EditProfileForm({ profile }: { profile: TProfile }) {
   const isSubmitting = form.formState.isSubmitting;
 
   return (
-    <form
-      onSubmit={form.handleSubmit(handleFormSubmit)}
-      className="max-w-3xl mx-auto"
-    >
+    <form onSubmit={form.handleSubmit(handleFormSubmit)}>
       <FieldSet>
         <FieldGroup>
-          <FieldLegend>Edit Profile</FieldLegend>
           <section className="mx-auto flex flex-col items-center gap-2">
             <Avatar className="size-20">
               <AvatarImage src={preview} alt="avatar" />

@@ -31,11 +31,7 @@ export default function AvatarMenu({ profile }: { profile: TProfile }) {
       <DropdownMenuContent className="w-32">
         <DropdownMenuGroup>
           <DropdownMenuItem>
-            <LinkButton
-              size="xs"
-              variant="ghost"
-              href="/dashboard/profile/edit"
-            >
+            <LinkButton size="xs" variant="ghost" href="/dashboard/profile">
               Profile
             </LinkButton>
           </DropdownMenuItem>
