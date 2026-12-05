@@ -33,9 +33,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'40a69c1fdf771d5a8e69a12c1a05bad27b59a6a27cb82e567065c7a5db1b9216'>;
+  StorageHashBase<'cb49a3cba9b5786965e75a5d4fa0b39a760552ee1e3036b3d3003b35a922658e'>;
 export type ExecutionHash =
-  ExecutionHashBase<'01fa6f0b945a1471dbed859a3df71800bc4b70a976c05609618f132c9352a463'>;
+  ExecutionHashBase<'a70a8a8c889305881bf688b345af7c506bb5ba9c18139cae4d0f53648816a602'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -260,6 +260,14 @@ export type FieldOutputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
+    readonly Notification: {
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly userId: CodecTypes['pg/text@1']['output'];
+      readonly type: 'invoice_paid' | 'invoice_overdue';
+      readonly meta: CodecTypes['pg/json@1']['output'] | null;
+      readonly status: 'unread' | 'read' | 'archived';
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
     readonly Revenue: {
       readonly month: CodecTypes['pg/text@1']['output'];
       readonly revenue: CodecTypes['pg/int4@1']['output'];
@@ -298,6 +306,14 @@ export type FieldInputTypes = {
       readonly date: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly status: 'pending' | 'paid';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly Notification: {
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+      readonly type: 'invoice_paid' | 'invoice_overdue';
+      readonly meta: CodecTypes['pg/json@1']['input'] | null;
+      readonly status: 'unread' | 'read' | 'archived';
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Revenue: {
@@ -340,6 +356,14 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly userId: CodecTypes['pg/text@1']['output'];
     };
+    readonly notification: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly meta: CodecTypes['pg/json@1']['output'] | null;
+      readonly status: 'unread' | 'read' | 'archived';
+      readonly type: 'invoice_paid' | 'invoice_overdue';
+      readonly userId: CodecTypes['pg/text@1']['output'];
+    };
     readonly revenue: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly month: CodecTypes['pg/text@1']['output'];
@@ -378,6 +402,14 @@ export type StorageColumnInputTypes = {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly status: 'pending' | 'paid';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userId: CodecTypes['pg/text@1']['input'];
+    };
+    readonly notification: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly meta: CodecTypes['pg/json@1']['input'] | null;
+      readonly status: 'unread' | 'read' | 'archived';
+      readonly type: 'invoice_paid' | 'invoice_overdue';
       readonly userId: CodecTypes['pg/text@1']['input'];
     };
     readonly revenue: {
@@ -577,6 +609,75 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly notification: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly userId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly type: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly meta: {
+                  readonly nativeType: 'json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                };
+                readonly status: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'unread'>;
+                  };
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'notification_userId_status_createdAt_idx_4ae7139f';
+                  readonly prefix: 'notification_userId_status_createdAt_idx';
+                  readonly columns: readonly ['userId', 'status', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'notification_userId_idx_a489d58a';
+                  readonly prefix: 'notification_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'notification';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly revenue: {
               columns: {
                 readonly month: {
@@ -690,6 +791,14 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['pending', 'paid'];
             };
+            readonly NotificationStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['unread', 'read', 'archived'];
+            };
+            readonly NotificationType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['invoice_paid', 'invoice_overdue'];
+            };
             readonly UserRole: {
               readonly kind: 'valueSet';
               readonly values: readonly ['user', 'admin'];
@@ -706,6 +815,10 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly user: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly notification: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Notification';
+    };
     readonly customer: { readonly namespace: 'public' & NamespaceId; readonly model: 'Customer' };
     readonly invoice: { readonly namespace: 'public' & NamespaceId; readonly model: 'Invoice' };
     readonly revenue: { readonly namespace: 'public' & NamespaceId; readonly model: 'Revenue' };
@@ -866,6 +979,59 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Notification: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly meta: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'notification';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly userId: { readonly column: 'userId' };
+                readonly type: { readonly column: 'type' };
+                readonly meta: { readonly column: 'meta' };
+                readonly status: { readonly column: 'status' };
+                readonly createdAt: { readonly column: 'createdAt' };
+              };
+            };
+          };
           readonly Revenue: {
             readonly fields: {
               readonly month: {
@@ -981,6 +1147,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly notifications: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Notification';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly revenue: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1015,6 +1192,21 @@ type ContractBase = Omit<
             readonly members: readonly [
               { readonly name: 'user'; readonly value: 'user' },
               { readonly name: 'admin'; readonly value: 'admin' },
+            ];
+          };
+          readonly NotificationStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'unread'; readonly value: 'unread' },
+              { readonly name: 'read'; readonly value: 'read' },
+              { readonly name: 'archived'; readonly value: 'archived' },
+            ];
+          };
+          readonly NotificationType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'invoice_paid'; readonly value: 'invoice_paid' },
+              { readonly name: 'invoice_overdue'; readonly value: 'invoice_overdue' },
             ];
           };
           readonly InvoiceStatus: {
@@ -1084,6 +1276,14 @@ type ContractBase = Omit<
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'instantNow' };
           readonly onUpdate: { readonly kind: 'generator'; readonly id: 'instantNow' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'notification';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
         },
         {
           readonly ref: {
