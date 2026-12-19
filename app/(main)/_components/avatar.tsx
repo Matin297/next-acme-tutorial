@@ -1,7 +1,7 @@
 import { ProfileDal } from "@/features/profile/dal";
 import AvatarMenu from "./avatar-menu";
 
-export default async function AvatarWrapper() {
+export default async function Avatar() {
   const profileDal = await ProfileDal.verify();
   const profile = await profileDal.getProfile();
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { signOut } from "@/app/(auth)/actions";
 import LinkButton from "@/components/link-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -16,6 +17,14 @@ import type { TProfile } from "@/features/profile/types";
 import { getNameInitials } from "@/lib/utils";
 
 export default function AvatarMenu({ profile }: { profile: TProfile }) {
+  const queryClient = useQueryClient();
+
+  function handleLogout() {
+    queryClient.cancelQueries();
+    queryClient.clear();
+    signOut();
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -43,7 +52,7 @@ export default function AvatarMenu({ profile }: { profile: TProfile }) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem onClick={signOut} variant="destructive">
+          <DropdownMenuItem onClick={handleLogout} variant="destructive">
             Log out
           </DropdownMenuItem>
         </DropdownMenuGroup>

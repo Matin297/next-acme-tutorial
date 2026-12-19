@@ -2,7 +2,8 @@
 
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -28,6 +29,8 @@ import { credentialsSchema, type TCredentials } from "../../types";
 export default function LoginForm() {
   const [passwordVisible, setPasswordVisible] = useState(false);
 
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
 
@@ -41,11 +44,15 @@ export default function LoginForm() {
   });
 
   async function onSubmit(data: TCredentials) {
-    const result = await authenticate(data);
-    if (result) {
-      toast.error(result);
+    const { success, callbackUrl, error } = await authenticate(data);
+
+    if (!success) {
+      toast.error(error);
     } else {
       form.reset();
+      queryClient.clear();
+
+      router.push(callbackUrl);
     }
   }
 

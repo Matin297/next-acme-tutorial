@@ -10,17 +10,27 @@ import { signupBaseSchema, type TCredentials, type TSignup } from "./types";
 
 export async function authenticate(payload: TCredentials) {
   try {
-    await auth.signIn("credentials", payload);
+    const callbackUrl = await auth.signIn("credentials", {
+      ...payload,
+      redirect: false,
+    });
+    return {
+      success: true,
+      callbackUrl,
+    };
   } catch (error) {
+    console.error(error);
+
     if (error instanceof AuthError) {
-      console.error(error);
-      switch (error.type) {
-        case "CredentialsSignin":
-          return "Invalid credentials.";
-        default:
-          return "Something went wrong.";
-      }
+      return {
+        success: false,
+        error:
+          error.type === "CredentialsSignin"
+            ? "Invalid credentials."
+            : "Something went wrong.",
+      };
     }
+
     throw error;
   }
 }

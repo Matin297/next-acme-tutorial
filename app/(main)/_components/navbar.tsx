@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import Logo from "@/components/logo";
-import AvatarWrapper from "./avatar-wrapper";
+import Avatar from "./avatar";
 
 export default function Navbar() {
   return (
-    <nav className="container mx-auto flex items-center justify-between gap-5">
-      <Logo />
+    <nav className="container mx-auto flex items-center gap-2">
+      <Logo className="mr-auto" />
+
       <Suspense>
-        <AvatarWrapper />
+        <Avatar />
       </Suspense>
     </nav>
   );

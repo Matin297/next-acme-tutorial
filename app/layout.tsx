@@ -4,7 +4,10 @@ import { cn } from "@/lib/utils";
 import { geistSans, jetbrainsMono } from "./fonts";
 import "./globals.css";
 import { Toaster } from "sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import Providers from "./providers";
+
+import "dotenv/config";
+import "temporal-polyfill/global";
 
 export const metadata: Metadata = {
   title: "ACME",
@@ -26,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Toaster />
 
         <NuqsAdapter>
-          <TooltipProvider>{children} </TooltipProvider>
+          <Providers>{children}</Providers>
         </NuqsAdapter>
       </body>
     </html>
