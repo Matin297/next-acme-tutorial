@@ -1,18 +1,23 @@
 import { type InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
 import { notificationsKeys } from "./query-keys";
 import type {
+  Notification,
   NotificationsPage,
   TCursor,
   TFetchNotificationsParams,
 } from "./types";
 
+type QueryData = Omit<NotificationsPage, "data"> & {
+  data: Notification[];
+};
+
 export function useInfiniteNotificationsQuery(
   filters: Omit<TFetchNotificationsParams, "cursor">,
 ) {
   return useInfiniteQuery<
-    NotificationsPage,
+    QueryData,
     Error,
-    InfiniteData<NotificationsPage>,
+    InfiniteData<QueryData>,
     ReturnType<typeof notificationsKeys.list>,
     TCursor | null
   >({
@@ -34,7 +39,7 @@ export function useInfiniteNotificationsQuery(
       };
     },
     queryKey: notificationsKeys.list(filters),
-    queryFn: async ({ pageParam, queryKey }): Promise<NotificationsPage> => {
+    queryFn: async ({ pageParam, queryKey }) => {
       const cursor = pageParam;
       const [, , keyParams] = queryKey;
 

@@ -82,7 +82,10 @@ async function fetchNotifications(
       });
     }
     const pageSize = Math.min(Math.max(params.pageSize, 1), 50);
-    const notifications = await query.limit(pageSize + 1).all();
+    const notifications = await query
+      .limit(pageSize + 1)
+      .select("id", "createdAt", "meta", "status", "type")
+      .all();
 
     return {
       data: notifications.slice(0, pageSize).map((notification) => ({
