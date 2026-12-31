@@ -5,5 +5,5 @@ export default async function Notifications() {
   const dal = await NotificationsDAL.verify();
   const count = await dal.countByStatus("unread");
 
-  return <NotificationList unreadCount={count} />;
+  return <NotificationList unreadCountInitial={count} />;
 }

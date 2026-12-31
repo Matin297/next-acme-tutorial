@@ -16,11 +16,6 @@ export interface TFetchNotificationsParams {
   cursor?: TCursor;
 }
 
-export type MutationResult = {
-  success: boolean;
-  error?: string;
-};
-
 export type NotificationsPage = Awaited<
   ReturnType<NotificationsDAL["fetchList"]>
 >;

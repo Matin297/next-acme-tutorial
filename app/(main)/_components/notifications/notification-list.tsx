@@ -12,27 +12,42 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
-import { useInfiniteNotificationsQuery } from "@/features/notifications/queries";
+import {
+  useInfiniteNotificationsQuery,
+  useMarkNotificationAsRead,
+  useNotificationsCount,
+} from "@/features/notifications/queries";
+import type { Notification } from "@/features/notifications/types";
 import NotificationItem from "./notification-item";
 
 export default function NotificationList({
-  unreadCount,
+  unreadCountInitial,
 }: {
-  unreadCount: number;
+  unreadCountInitial: number;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
 
+  const markAsRead = useMarkNotificationAsRead();
+  const {
+    data: { count: unreadCount },
+  } = useNotificationsCount(unreadCountInitial, "unread");
+
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const { data, isPending, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useInfiniteNotificationsQuery({
-      pageSize: 3,
-    });
+  const {
+    data,
+    isPending: isNotificationsPending,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteNotificationsQuery({
+    pageSize: 3,
+  });
   const notifications = data?.pages.flatMap((page) => page.data) ?? [];
 
   useEffect(() => {
-    if (isPending || !isOpen || !sentinel) {
+    if (isNotificationsPending || !isOpen || !sentinel) {
       return;
     }
 
@@ -59,11 +74,21 @@ export default function NotificationList({
   }, [
     isOpen,
     sentinel,
-    isPending,
+    isNotificationsPending,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
   ]);
+
+  function handleMarkAsRead(notification: Notification) {
+    setIsOpen(false);
+
+    if (notification.status !== "unread") {
+      return;
+    }
+
+    markAsRead.mutate(notification.id);
+  }
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -93,7 +118,7 @@ export default function NotificationList({
           ref={containerRef}
           className="max-h-96 overflow-y-auto scrollbar-none -mx-2.5"
         >
-          {isPending ? (
+          {isNotificationsPending ? (
             <Spinner />
           ) : notifications.length === 0 ? (
             <p>You're all caught up!</p>
@@ -101,7 +126,10 @@ export default function NotificationList({
             <ul className="divide-y">
               {notifications.map((notification) => (
                 <li key={notification.id} className="hover:bg-muted/50">
-                  <NotificationItem {...notification} />
+                  <NotificationItem
+                    {...notification}
+                    onClick={() => handleMarkAsRead(notification)}
+                  />
                 </li>
               ))}
             </ul>

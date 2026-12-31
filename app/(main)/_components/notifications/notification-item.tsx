@@ -4,14 +4,19 @@ import {
   NOTIFICATION_LINKS,
   type Notification,
 } from "@/features/notifications/types";
-import { formatNumber } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
+
+type NotificationItemProps = Notification & {
+  onClick: VoidFunction;
+};
 
 export default function NotificationItem({
   meta,
   type,
   status,
   createdAt,
-}: Notification) {
+  onClick,
+}: NotificationItemProps) {
   function getNotificationContent() {
     switch (type) {
       case "invoice_paid":
@@ -50,13 +55,15 @@ export default function NotificationItem({
   }
 
   return (
-    <Link href={NOTIFICATION_LINKS[type]}>
+    <Link href={NOTIFICATION_LINKS[type]} onClick={onClick}>
       <section className="grid grid-cols-[8px_1fr] gap-x-3 gap-y-1 px-2.5 py-1">
-        {status === "unread" && (
-          <div className="content-center size-2 rounded-full self-center bg-black" />
-        )}
+        <div
+          className={cn("content-center size-2 rounded-full self-center", {
+            "bg-black": status === "unread",
+          })}
+        />
         {getNotificationContent()}
-        <p className="text-[10px] text-muted-foreground col-span-2 justify-self-end">
+        <p className="text-[10px] text-muted-foreground col-span-full justify-self-end">
           {formatDistanceToNow(createdAt, { addSuffix: true })}
         </p>
       </section>

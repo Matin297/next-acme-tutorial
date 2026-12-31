@@ -1,13 +1,20 @@
-import { type InfiniteData, useInfiniteQuery } from "@tanstack/react-query";
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+} from "@tanstack/react-query";
+import { markAsRead } from "./actions";
 import { notificationsKeys } from "./query-keys";
 import type {
   Notification,
+  NotificationStatus,
   NotificationsPage,
   TCursor,
   TFetchNotificationsParams,
 } from "./types";
 
-type QueryData = Omit<NotificationsPage, "data"> & {
+type ListQueryData = Omit<NotificationsPage, "data"> & {
   data: Notification[];
 };
 
@@ -15,9 +22,9 @@ export function useInfiniteNotificationsQuery(
   filters: Omit<TFetchNotificationsParams, "cursor">,
 ) {
   return useInfiniteQuery<
-    QueryData,
+    ListQueryData,
     Error,
-    InfiniteData<QueryData>,
+    InfiniteData<ListQueryData>,
     ReturnType<typeof notificationsKeys.list>,
     TCursor | null
   >({
@@ -39,7 +46,7 @@ export function useInfiniteNotificationsQuery(
       };
     },
     queryKey: notificationsKeys.list(filters),
-    queryFn: async ({ pageParam, queryKey }) => {
+    queryFn: async ({ pageParam, queryKey }): Promise<ListQueryData> => {
       const cursor = pageParam;
       const [, , keyParams] = queryKey;
 
@@ -65,6 +72,152 @@ export function useInfiniteNotificationsQuery(
       }
 
       return response.json();
+    },
+  });
+}
+
+type CountQueryData = {
+  count: number;
+};
+
+export function useNotificationsCount(
+  initialCount: number,
+  status: NotificationStatus,
+) {
+  return useQuery<
+    CountQueryData,
+    Error,
+    CountQueryData,
+    ReturnType<typeof notificationsKeys.count>
+  >({
+    initialData: { count: initialCount },
+    queryKey: notificationsKeys.count(status),
+    queryFn: async ({ queryKey }) => {
+      const [, , keyParams] = queryKey;
+      const searchParams = new URLSearchParams();
+
+      if (keyParams.status) {
+        searchParams.append("status", keyParams.status);
+      }
+
+      const response = await fetch(`/api/notifications/count?${searchParams}`);
+
+      if (!response.ok) {
+        const { error } = await response.json();
+        throw new Error(error || "Failed to fetch notifications");
+      }
+
+      return response.json();
+    },
+  });
+}
+
+export function useMarkNotificationAsRead() {
+  return useMutation({
+    mutationFn: markAsRead,
+    mutationKey: notificationsKeys.markAsRead(),
+    onMutate: async (notificationId, context) => {
+      await Promise.all([
+        context.client.cancelQueries({
+          queryKey: notificationsKeys.lists(),
+        }),
+        context.client.cancelQueries({
+          queryKey: notificationsKeys.count("unread"),
+        }),
+      ]);
+
+      context.client.setQueryData<CountQueryData>(
+        notificationsKeys.count("unread"),
+        (prevData) => {
+          if (!prevData) {
+            return prevData;
+          }
+
+          return {
+            count: Math.max(prevData.count - 1, 0),
+          };
+        },
+      );
+
+      context.client.setQueriesData<InfiniteData<ListQueryData>>(
+        { queryKey: notificationsKeys.lists() },
+        (prevData) => {
+          if (!prevData) {
+            return prevData;
+          }
+
+          return {
+            ...prevData,
+            pages: prevData.pages.map((page) => ({
+              ...page,
+              data: page.data.map((notification) => {
+                if (notification.id === notificationId) {
+                  return {
+                    ...notification,
+                    status: "read",
+                  };
+                }
+                return notification;
+              }),
+            })),
+          };
+        },
+      );
+    },
+    onError: (_error, notificationId, _onMutateResult, context) => {
+      context.client.setQueryData<CountQueryData>(
+        notificationsKeys.count("unread"),
+        (prevData) => {
+          if (!prevData) {
+            return prevData;
+          }
+
+          return {
+            count: prevData.count + 1,
+          };
+        },
+      );
+
+      context.client.setQueriesData<InfiniteData<ListQueryData>>(
+        { queryKey: notificationsKeys.lists() },
+        (prevData) => {
+          if (!prevData) {
+            return prevData;
+          }
+
+          return {
+            ...prevData,
+            pages: prevData.pages.map((page) => ({
+              ...page,
+              data: page.data.map((notification) => {
+                if (notification.id === notificationId) {
+                  return {
+                    ...notification,
+                    status: "unread",
+                  };
+                }
+                return notification;
+              }),
+            })),
+          };
+        },
+      );
+    },
+    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
+      if (
+        context.client.isMutating({
+          mutationKey: notificationsKeys.markAsRead(),
+        }) === 1
+      ) {
+        return Promise.all([
+          context.client.invalidateQueries({
+            queryKey: notificationsKeys.lists(),
+          }),
+          context.client.invalidateQueries({
+            queryKey: notificationsKeys.counts(),
+          }),
+        ]);
+      }
     },
   });
 }

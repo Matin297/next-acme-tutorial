@@ -29,16 +29,10 @@ export class NotificationsDAL {
       }).update({ status: "read" });
     } catch (error) {
       console.error("Error marking notification as read:", error);
-      return {
-        success: false,
-        error:
-          "Failed to mark the notification as read. Please try again later.",
-      };
+      throw new Error(
+        "Failed to mark the notification as read. Please try again later.",
+      );
     }
-
-    return {
-      success: true,
-    };
   }
 
   async markAllAsRead() {
@@ -49,16 +43,10 @@ export class NotificationsDAL {
       }).update({ status: "read" });
     } catch (error) {
       console.error("Error marking all notifications as read:", error);
-      return {
-        success: false,
-        error:
-          "Failed to mark all notifications as read. Please try again later.",
-      };
+      throw new Error(
+        "Failed to mark all notifications as read. Please try again later.",
+      );
     }
-
-    return {
-      success: true,
-    };
   }
 }
 
