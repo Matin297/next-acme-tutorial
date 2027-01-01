@@ -8,6 +8,7 @@ import { cn, formatNumber } from "@/lib/utils";
 
 type NotificationItemProps = Notification & {
   onClick: VoidFunction;
+  disabled: boolean;
 };
 
 export default function NotificationItem({
@@ -16,6 +17,7 @@ export default function NotificationItem({
   status,
   createdAt,
   onClick,
+  disabled,
 }: NotificationItemProps) {
   function getNotificationContent() {
     switch (type) {
@@ -55,7 +57,22 @@ export default function NotificationItem({
   }
 
   return (
-    <Link href={NOTIFICATION_LINKS[type]} onClick={onClick}>
+    <Link
+      className={cn({
+        "pointer-events-none opacity-50": disabled,
+      })}
+      aria-disabled={disabled}
+      href={NOTIFICATION_LINKS[type]}
+      tabIndex={disabled ? -1 : undefined}
+      onClick={(event) => {
+        if (disabled) {
+          event.preventDefault();
+          return;
+        }
+
+        onClick();
+      }}
+    >
       <section className="grid grid-cols-[8px_1fr] gap-x-3 gap-y-1 px-2.5 py-1">
         <div
           className={cn("content-center size-2 rounded-full self-center", {

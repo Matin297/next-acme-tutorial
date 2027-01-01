@@ -8,5 +8,5 @@ export const notificationsKeys = {
   counts: () => [...notificationsKeys.all, "count"] as const,
   count: (status: NotificationStatus) =>
     [...notificationsKeys.counts(), { status }] as const,
-  markAsRead: () => [...notificationsKeys.all, "mark-as-read"],
+  markAsRead: () => [...notificationsKeys.all, "mark-as-read"] as const,
 };

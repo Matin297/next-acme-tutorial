@@ -1,10 +1,11 @@
 import {
   type InfiniteData,
   useInfiniteQuery,
+  useIsMutating,
   useMutation,
   useQuery,
 } from "@tanstack/react-query";
-import { markAsRead } from "./actions";
+import { markAllAsRead, markAsRead } from "./actions";
 import { notificationsKeys } from "./query-keys";
 import type {
   Notification,
@@ -20,6 +21,7 @@ type ListQueryData = Omit<NotificationsPage, "data"> & {
 
 export function useInfiniteNotificationsQuery(
   filters: Omit<TFetchNotificationsParams, "cursor">,
+  enabled: boolean = true,
 ) {
   return useInfiniteQuery<
     ListQueryData,
@@ -28,6 +30,8 @@ export function useInfiniteNotificationsQuery(
     ReturnType<typeof notificationsKeys.list>,
     TCursor | null
   >({
+    enabled,
+    staleTime: 0,
     initialPageParam: null,
     getNextPageParam: (lastPage) => {
       if (!lastPage.hasNextPage) {
@@ -90,6 +94,8 @@ export function useNotificationsCount(
     CountQueryData,
     ReturnType<typeof notificationsKeys.count>
   >({
+    refetchInterval: 15 * 60 * 1000, // 15 minutes
+    refetchIntervalInBackground: false,
     initialData: { count: initialCount },
     queryKey: notificationsKeys.count(status),
     queryFn: async ({ queryKey }) => {
@@ -221,3 +227,78 @@ export function useMarkNotificationAsRead() {
     },
   });
 }
+
+export function useMarkAllNotificationsAsRead() {
+  return useMutation({
+    mutationKey: notificationsKeys.markAsRead(),
+    mutationFn: markAllAsRead,
+    onMutate: async (_variables, context) => {
+      await Promise.all([
+        context.client.cancelQueries({
+          queryKey: notificationsKeys.lists(),
+        }),
+        context.client.cancelQueries({
+          queryKey: notificationsKeys.count("unread"),
+        }),
+      ]);
+
+      context.client.setQueryData<CountQueryData>(
+        notificationsKeys.count("unread"),
+        (prevData) => {
+          if (!prevData) {
+            return prevData;
+          }
+
+          return {
+            count: 0,
+          };
+        },
+      );
+
+      context.client.setQueriesData<InfiniteData<ListQueryData>>(
+        { queryKey: notificationsKeys.lists() },
+        (prevData) => {
+          if (!prevData) {
+            return prevData;
+          }
+
+          return {
+            ...prevData,
+            pages: prevData.pages.map((page) => ({
+              ...page,
+              data: page.data.map((notification) => {
+                if (notification.status === "unread") {
+                  return {
+                    ...notification,
+                    status: "read",
+                  };
+                }
+
+                return notification;
+              }),
+            })),
+          };
+        },
+      );
+    },
+    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
+      if (
+        context.client.isMutating({
+          mutationKey: notificationsKeys.markAsRead(),
+        }) === 1
+      ) {
+        return Promise.all([
+          context.client.invalidateQueries({
+            queryKey: notificationsKeys.lists(),
+          }),
+          context.client.invalidateQueries({
+            queryKey: notificationsKeys.counts(),
+          }),
+        ]);
+      }
+    },
+  });
+}
+
+export const useIsMarkAsReadPending = () =>
+  useIsMutating({ mutationKey: notificationsKeys.markAsRead() }) > 0;

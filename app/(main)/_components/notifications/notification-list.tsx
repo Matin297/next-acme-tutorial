@@ -14,6 +14,8 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import {
   useInfiniteNotificationsQuery,
+  useIsMarkAsReadPending,
+  useMarkAllNotificationsAsRead,
   useMarkNotificationAsRead,
   useNotificationsCount,
 } from "@/features/notifications/queries";
@@ -28,7 +30,10 @@ export default function NotificationList({
   const [isOpen, setIsOpen] = useState(false);
   const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
 
+  const markAllAsRead = useMarkAllNotificationsAsRead();
   const markAsRead = useMarkNotificationAsRead();
+  const isMarkAsReadPending = useIsMarkAsReadPending();
+
   const {
     data: { count: unreadCount },
   } = useNotificationsCount(unreadCountInitial, "unread");
@@ -41,9 +46,12 @@ export default function NotificationList({
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useInfiniteNotificationsQuery({
-    pageSize: 3,
-  });
+  } = useInfiniteNotificationsQuery(
+    {
+      pageSize: 3,
+    },
+    isOpen,
+  );
   const notifications = data?.pages.flatMap((page) => page.data) ?? [];
 
   useEffect(() => {
@@ -81,6 +89,10 @@ export default function NotificationList({
   ]);
 
   function handleMarkAsRead(notification: Notification) {
+    if (isMarkAsReadPending) {
+      return;
+    }
+
     setIsOpen(false);
 
     if (notification.status !== "unread") {
@@ -88,6 +100,15 @@ export default function NotificationList({
     }
 
     markAsRead.mutate(notification.id);
+  }
+
+  function handleMarkAllAsRead() {
+    if (isMarkAsReadPending || unreadCount === 0) {
+      return;
+    }
+
+    setIsOpen(false);
+    markAllAsRead.mutate();
   }
 
   return (
@@ -110,8 +131,16 @@ export default function NotificationList({
       </PopoverTrigger>
 
       <PopoverContent className="w-80">
-        <PopoverHeader>
+        <PopoverHeader className="flex flex-row items-center justify-between ">
           <PopoverTitle className="font-bold">Notifications</PopoverTitle>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={isMarkAsReadPending || unreadCount === 0}
+            onClick={handleMarkAllAsRead}
+          >
+            Mark all as read
+          </Button>
         </PopoverHeader>
 
         <section
@@ -128,10 +157,16 @@ export default function NotificationList({
                 <li key={notification.id} className="hover:bg-muted/50">
                   <NotificationItem
                     {...notification}
+                    disabled={isMarkAsReadPending}
                     onClick={() => handleMarkAsRead(notification)}
                   />
                 </li>
               ))}
+              {isFetchingNextPage && (
+                <li className="flex justify-center py-2">
+                  <Spinner />
+                </li>
+              )}
             </ul>
           )}
           <div ref={setSentinel} className="h-px" aria-hidden="true" />

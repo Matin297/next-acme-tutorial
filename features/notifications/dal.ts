@@ -40,7 +40,7 @@ export class NotificationsDAL {
       await db.orm.public.Notification.where({
         userId: this.userId,
         status: "unread",
-      }).update({ status: "read" });
+      }).updateAll({ status: "read" });
     } catch (error) {
       console.error("Error marking all notifications as read:", error);
       throw new Error(
